@@ -1,0 +1,11 @@
+# Bump Appetit — Netlify settings
+# This is a plain static site (no build step needed).
+[build]
+  publish = "."
+  command = ""
+
+# Friendly 404s fall back to the home page
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bump Appetit — can I eat that?</title>
+<meta name="description" content="Bump Appetit: a friendly pregnancy food-safety checker based on NHS guidance. Type a food, get an instant safe / be careful / save-for-later answer." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23D8DCF3'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%236B63C9' font-family='Poppins,Arial' font-weight='700'%3EB%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#F1F5FF; --card:#FFFFFF; --ink:#1E1E46; --muted:#6E718F;
+    --lav:#D8DCF3; --lav-line:#C9CDEE; --indigo:#5A5FC4; --indigo-dark:#4A4FB0; --purple:#8B84D8;
+    --green:#CADEC7; --amber:#F8E7B5; --pink:#F4DADA;
+    --green-deep:#5C9E67; --amber-deep:#C79A2E; --pink-deep:#D48A8A;
+    --green-soft:#EDF5EC; --amber-soft:#FCF6E4; --pink-soft:#FBEEEE;
+    --shadow:0 12px 34px rgba(30,30,70,.08); --shadow-sm:0 4px 14px rgba(30,30,70,.06);
+    --radius:24px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Poppins',system-ui,sans-serif;color:var(--ink);
+    background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-weight:700;letter-spacing:-.01em;margin:0}
+  a{color:var(--indigo)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .hidden{display:none !important}
+
+  /* ---- Header ---- */
+  header{position:sticky;top:0;z-index:20;background:rgba(241,245,255,.88);
+    backdrop-filter:blur(8px);border-bottom:1px solid #E4E8FA}
+  .bar{display:flex;align-items:center;justify-content:space-between;min-height:70px;padding:10px 0}
+  .brand{display:flex;flex-direction:column;gap:5px;text-decoration:none}
+  .brand .word{font-weight:700;font-size:23px;color:var(--purple);line-height:1}
+  .brand .word span{color:var(--indigo)}
+  .brand .bars{display:flex;gap:4px}
+  .brand .bars i{display:block;width:26px;height:7px;border-radius:4px}
+  .brand .bars i:nth-child(1){background:var(--green)}
+  .brand .bars i:nth-child(2){background:var(--amber)}
+  .brand .bars i:nth-child(3){background:var(--pink)}
+
+  .btn{border:0;cursor:pointer;font-family:'Poppins';font-weight:600;font-size:15px;
+    padding:11px 20px;border-radius:999px;transition:.15s transform,.15s box-shadow,.15s background}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--indigo);color:#fff;box-shadow:0 8px 18px rgba(90,95,196,.28)}
+  .btn-primary:hover{background:var(--indigo-dark)}
+  .btn-lav{background:var(--lav);color:var(--ink)}
+  .btn-lav:hover{background:#CBD0EF}
+  .btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--lav-line)}
+  .btn-ghost:hover{background:#FBFBFF}
+  .btn-google{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#3c4043;
+    border:1.5px solid var(--lav-line)}
+  .btn-google img{width:18px;height:18px}
+  #userChip{display:flex;align-items:center;gap:10px}
+  #userName{font-weight:600;font-size:14px}
+
+  /* ---- Hero ---- */
+  .hero{padding:58px 0 30px;text-align:center}
+  .hero .pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--lav-line);
+    color:var(--indigo);font-weight:600;font-size:13px;padding:7px 16px;border-radius:999px;margin-bottom:20px;box-shadow:var(--shadow-sm)}
+  .hero h1{font-size:clamp(34px,6vw,54px);line-height:1.06;margin-bottom:.32em}
+  .hero h1 em{font-style:normal;color:var(--indigo)}
+  .hero p.sub{font-size:clamp(16px,2.4vw,20px);color:var(--muted);max-width:560px;margin:0 auto 28px;font-weight:400}
+
+  .searchbox{max-width:600px;margin:0 auto}
+  .searchbox form{display:flex;gap:8px;background:#fff;border-radius:999px;padding:8px 8px 8px 20px;
+    box-shadow:var(--shadow);border:1.5px solid #E4E8FA;align-items:center}
+  .searchbox .mag{color:#AAB0D6;flex:0 0 auto;display:flex}
+  .searchbox input{flex:1;border:0;outline:0;font-family:'Poppins';font-size:17px;font-weight:500;
+    padding:11px 6px;background:transparent;color:var(--ink)}
+  .searchbox input::placeholder{color:#AAB0D6;font-weight:500}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px auto 0;max-width:600px}
+  .chip{background:#fff;border:1.5px solid #E4E8FA;color:var(--muted);font-family:'Poppins';font-weight:500;
+    font-size:14px;padding:8px 16px;border-radius:999px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--lav);color:var(--ink)}
+
+  /* ---- Result card ---- */
+  #result{max-width:600px;margin:26px auto 0;text-align:left}
+  .rcard{border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
+    border:1px solid #EAECF8;animation:pop .28s ease;background:#fff}
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .rcard.g{background:var(--green-soft)} .rcard.a{background:var(--amber-soft)} .rcard.r{background:var(--pink-soft)}
+  .rcard .top{display:flex;gap:18px;align-items:center;padding:24px 26px 6px}
+  .ring{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+  .g .ring{border:9px solid var(--green);color:var(--green-deep)}
+  .a .ring{border:9px solid var(--amber);color:var(--amber-deep)}
+  .r .ring{border:9px solid var(--pink);color:var(--pink-deep)}
+  .rcard h3{font-size:25px;margin-bottom:2px}
+  .verdict{font-weight:600;font-size:15.5px}
+  .g .verdict{color:var(--green-deep)} .a .verdict{color:var(--amber-deep)} .r .verdict{color:var(--pink-deep)}
+  .rcard .body{padding:8px 26px 4px}
+  .rcard .why-h{font-weight:600;font-size:15px;margin:12px 0 4px}
+  .rcard .line{font-size:16px;font-weight:400;margin:0 0 6px;padding-left:16px;position:relative}
+  .rcard .line:before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+  .rcard .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:16px 26px;margin-top:12px;flex-wrap:wrap}
+  .src{font-size:12.5px;color:var(--muted)}
+  .more{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .more .lbl{font-size:13px;color:var(--muted);font-weight:500}
+  .noresult{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 26px;border:1px solid #EAECF8}
+
+  /* ---- Sections ---- */
+  section.block{padding:46px 0}
+  section.block h2{font-size:clamp(24px,4vw,32px);text-align:center;margin-bottom:6px}
+  section.block .lead{text-align:center;color:var(--muted);max-width:560px;margin:0 auto 28px;font-weight:400}
+
+  /* ---- Browse ---- */
+  .tabs{display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+  .tab{border:1.5px solid #E4E8FA;background:#fff;border-radius:999px;padding:10px 20px;
+    font-weight:600;cursor:pointer;color:var(--muted);font-family:'Poppins';font-size:15px;display:flex;align-items:center;gap:9px}
+  .tab .tdot{width:14px;height:14px;border-radius:50%;border:4px solid #ddd;background:#fff}
+  .tab.tg .tdot{border-color:var(--green)} .tab.ta .tdot{border-color:var(--amber)} .tab.tr .tdot{border-color:var(--pink)}
+  .tab[aria-selected="true"]{color:var(--ink);box-shadow:var(--shadow-sm)}
+  .tab.tg[aria-selected="true"]{background:var(--green-soft);border-color:var(--green)}
+  .tab.ta[aria-selected="true"]{background:var(--amber-soft);border-color:var(--amber)}
+  .tab.tr[aria-selected="true"]{background:var(--pink-soft);border-color:var(--pink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .fcard{background:#fff;border-radius:18px;padding:16px 18px;border:1px solid #EAECF8;
+    box-shadow:var(--shadow-sm);cursor:pointer;transition:.15s;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .fcard:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .fcard .fname{font-weight:600;font-size:16px}
+  .fcard .fcat{font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:400}
+  .fdot{width:20px;height:20px;flex:0 0 20px;border-radius:50%;background:#fff;margin-top:2px}
+  .fdot.dg{border:6px solid var(--green)} .fdot.da{border:6px solid var(--amber)} .fdot.dr{border:6px solid var(--pink)}
+
+  /* ---- Account ---- */
+  #account .panel{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);
+    border:1px solid #EAECF8;padding:28px;max-width:760px;margin:0 auto}
+  .acct-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .acct-head h2{text-align:left}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.full{grid-column:1/-1}
+  label{font-weight:600;font-size:14px}
+  input.in,select.in{border:1.5px solid #E4E8FA;border-radius:14px;padding:12px 14px;
+    font-family:'Poppins';font-size:15px;font-weight:400;color:var(--ink);background:#FAFBFF;outline:0}
+  input.in:focus,select.in:focus{border-color:var(--indigo)}
+  .saved-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 4px;border-bottom:1px solid #F0F1FA}
+  .saved-row:last-child{border-bottom:0}
+  .saved-row .nm{display:flex;align-items:center;gap:10px;font-weight:500}
+  .mini{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:24px 0 6px}
+  .x{background:none;border:0;color:var(--muted);cursor:pointer;font-weight:600;font-size:18px;line-height:1}
+  .empty{color:var(--muted);font-size:15px;padding:8px 4px;font-weight:400}
+
+  /* ---- About + footer ---- */
+  .about{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid #EAECF8;padding:32px;max-width:760px;margin:0 auto}
+  .about p{font-size:16.5px;font-weight:400}
+  .about p:first-child{margin-top:0}
+  .disclaimer{background:#fff;border:1.5px solid var(--lav-line);color:var(--muted);border-radius:16px;
+    padding:16px 20px;max-width:760px;margin:0 auto 22px;font-size:14px;text-align:center;font-weight:400}
+  footer{padding:30px 0 60px;text-align:center;color:var(--muted);font-size:14px;font-weight:400}
+
+  /* ---- Toast ---- */
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:13px 22px;border-radius:999px;font-weight:500;
+    opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:var(--shadow)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:640px){
+    .form-grid{grid-template-columns:1fr}
+    .brand .word{font-size:20px}
+    .btn{padding:10px 16px;font-size:14px}
+    .hero{padding:40px 0 24px}
+    .searchbox form{padding-left:16px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top">
+      <span class="word">Bump<span>Appetit</span></span>
+      <span class="bars"><i></i><i></i><i></i></span>
+    </a>
+    <div id="authArea">
+      <button class="btn btn-google" id="signInBtn">
+        <img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZmlsbD0iI0VBNDMzNSIgZD0iTTI0IDkuNWMzLjU0IDAgNi43MSAxLjIyIDkuMjEgMy42bDYuODUtNi44NUMzNS45IDIuMzggMzAuNDcgMCAyNCAwIDE0LjYyIDAgNi41MSA1LjM4IDIuNTYgMTMuMjJsNy45OCA2LjE5QzEyLjQzIDEzLjcyIDE3Ljc0IDkuNSAyNCA5LjV6Ii8+PHBhdGggZmlsbD0iIzQyODVGNCIgZD0iTTQ2Ljk4IDI0LjU1YzAtMS41Ny0uMTUtMy4wOS0uMzgtNC41NUgyNHY5LjAyaDEyLjk0Yy0uNTggMi45Ni0yLjI2IDUuNDgtNC43OCA3LjE4bDcuNzMgNmM0LjUxLTQuMTggNy4wOS0xMC4zNiA3LjA5LTE3LjY1eiIvPjxwYXRoIGZpbGw9IiNGQkJDMDUiIGQ9Ik0xMC41MyAyOC41OWMtLjQ4LTEuNDUtLjc2LTIuOTktLjc2LTQuNTlzLjI3LTMuMTQuNzYtNC41OWwtNy45OC02LjE5QzAuOTIgMTYuNDYgMCAyMC4xMiAwIDI0YzAgMy44OC45MiA3LjU0IDIuNTYgMTAuNzhsNy45Ny02LjE5eiIvPjxwYXRoIGZpbGw9IiMzNEE4NTMiIGQ9Ik0yNCA0OGM2LjQ4IDAgMTEuOTMtMi4xMyAxNS44OS01LjgxbC03LjczLTZjLTIuMTUgMS40NS00LjkyIDIuMy04LjE2IDIuMy02LjI2IDAtMTEuNTctNC4yMi0xMy40Ni05LjkxbC03Ljk4IDYuMTlDNi41MSA0Mi42MiAxNC42MiA0OCAyNCA0OHoiLz48L3N2Zz4=" />
+        Sign in
+      </button>
+      <div id="userChip" class="hidden">
+        <span id="userName"></span>
+        <button class="btn btn-lav" id="myAccountBtn">My account</button>
+        <button class="btn btn-ghost" id="signOutBtn">Sign out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="hero wrap">
+    <span class="pill">🌿 NHS-based food safety, made friendly</span>
+    <h1>Craving something?<br><em>Let's check it together.</em></h1>
+    <p class="sub">Type any food and get an instant, reassuring answer for pregnancy — what's great, what needs a little care, and what to save for later.</p>
+    <div class="searchbox">
+      <form id="searchForm">
+        <span class="mag"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></span>
+        <input id="q" type="text" placeholder="Craving something?" autocomplete="off" aria-label="Search a food" />
+        <button class="btn btn-primary" type="submit">Check it</button>
+      </form>
+    </div>
+    <div class="chips" id="quickChips"></div>
+    <div id="result"></div>
+  </div>
+
+  <!-- BROWSE -->
+  <section class="block" id="browse">
+    <div class="wrap">
+      <h2>Explore by traffic light</h2>
+      <p class="lead">A gentle guide to what's on the menu — have a browse whenever you like.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab tg" data-r="green" role="tab" aria-selected="true"><span class="tdot"></span>Safe foods</button>
+        <button class="tab ta" data-r="amber" role="tab" aria-selected="false"><span class="tdot"></span>In moderation</button>
+        <button class="tab tr" data-r="red"   role="tab" aria-selected="false"><span class="tdot"></span>Save for later</button>
+      </div>
+      <div class="grid" id="browseGrid"></div>
+    </div>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section class="block hidden" id="account">
+    <div class="wrap">
+      <div class="panel">
+        <div class="acct-head">
+          <h2>Your Bump Appetit</h2>
+          <span class="src">🔒 Private to you — nobody else can see this.</span>
+        </div>
+
+        <div class="mini">Your details</div>
+        <div class="form-grid">
+          <div class="field"><label for="pName">Name</label><input class="in" id="pName" placeholder="Your name" /></div>
+          <div class="field"><label for="pDue">When's your due date?</label><input class="in" id="pDue" type="date" /></div>
+          <div class="field"><label for="pFirst">First pregnancy?</label>
+            <select class="in" id="pFirst"><option value="">—</option><option value="true">Yes</option><option value="false">No</option></select></div>
+          <div class="field"><label for="pDob">Your date of birth</label><input class="in" id="pDob" type="date" /></div>
+          <div class="field full"><label for="pAllergy">Allergies</label><input class="in" id="pAllergy" placeholder="e.g. peanuts, shellfish" /></div>
+        </div>
+        <div style="margin-top:16px"><button class="btn btn-primary" id="saveProfile">Save my details</button></div>
+
+        <div class="mini">⭐ Saved foods</div>
+        <div id="favList"></div>
+
+        <div class="mini">🕘 Recent searches</div>
+        <div id="histList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="block" id="about">
+    <div class="wrap">
+      <h2>Why we made this</h2>
+      <p class="lead"></p>
+      <div class="about">
+        <p>Hi, I'm Sarah! I had the idea for a pregnancy food guide when I was pregnant with my first child. There was no quick, easy way to check what was safe and what to avoid — and between work, commuting and a busy life, I wanted the answer <em>now</em>.</p>
+        <p>The idea really grew legs when my friend Jess started fertility treatment and we had endless conversations about what would make her journey easier. And so Bump Appetit was born. I hope it helps you navigate nutrition through your pregnancy — and huge congratulations to you. I can't wait to be with you all the way through. 💛</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="disclaimer">
+    Bump Appetit gives general guidance based on <a href="https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/" target="_blank" rel="noopener">NHS advice</a>. It isn't medical advice. If you're unsure or feel unwell, speak to your midwife or GP, or call 111.
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Made with love for expecting parents · Bump Appetit © <span id="yr"></span></div>
+</footer>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="foods.js"></script>
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+/* ---------- Supabase (with safe fallback so the food check always works) ---------- */
+const STUB = { auth:{ onAuthStateChange(){}, getSession:async()=>({data:{session:null}}),
+    signInWithOAuth:async()=>({error:{message:'offline'}}), signOut:async()=>({}) },
+  from:()=>({ select(){return this}, eq(){return this}, order(){return this}, limit(){return this},
+    maybeSingle:async()=>({data:null}), insert:async()=>({}), upsert:async()=>({error:null}), delete(){return this} }) };
+let sb = STUB, authReady = false;
+try{ if(window.supabase){ sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); authReady = true; } }catch(e){ console.warn('Auth unavailable:', e); }
+let currentUser = null;
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const norm = s => (s||'').toLowerCase().trim();
+const CLASS = {green:'g', amber:'a', red:'r'};
+const VERDICT = {green:'Great for you and baby!', amber:'Enjoy in moderation', red:"Let's save this for later!"};
+const WHY = {green:"Why it's good", amber:'Good to know', red:'Why wait'};
+const ICON = {green:'✓', amber:'!', red:'♥'};
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ---------- Search ---------- */
+function findFoods(query){
+  const q = norm(query);
+  if(!q) return [];
+  return FOODS.map(f=>{
+    const hay = [f.name, ...(f.aliases||[])].map(norm);
+    let score = 0;
+    if(hay.some(h=>h===q)) score = 100;
+    else if(hay.some(h=>h.startsWith(q))) score = 70;
+    else if(hay.some(h=>h.includes(q))) score = 50;
+    else if(norm(f.cat).includes(q)) score = 20;
+    return {f, score};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.f);
+}
+
+function resultCard(f){
+  const c = CLASS[f.rating];
+  const saveLabel = isFav(f.id) ? '★ Saved' : '☆ Save';
+  const altBlock = f.alt ? `<div class="why-h">Safe alternatives</div><p class="line">${f.alt}</p>` : '';
+  return `<div class="rcard ${c}">
+    <div class="top">
+      <div class="ring">${ICON[f.rating]}</div>
+      <div>
+        <h3>${f.name}</h3>
+        <div class="verdict">${VERDICT[f.rating]}</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="why-h">${WHY[f.rating]}</div>
+      <p class="line">${f.reason}</p>
+      ${altBlock}
+    </div>
+    <div class="foot">
+      <span class="src">Based on NHS pregnancy guidance</span>
+      <button class="btn btn-lav" data-save="${f.id}">${saveLabel}</button>
+    </div>
+  </div>`;
+}
+
+function runSearch(query){
+  const matches = findFoods(query);
+  const box = $('#result');
+  if(matches.length === 0){
+    box.innerHTML = `<div class="noresult"><h3 style="margin-bottom:6px">Hmm, not in our list yet</h3>
+      <p style="margin:0;color:var(--muted);font-weight:400">We couldn't find “${query}”. Try the main ingredient — or check with your midwife to be sure. We're adding new foods all the time. 💛</p></div>`;
+    return;
+  }
+  const [first, ...rest] = matches;
+  let html = resultCard(first);
+  if(rest.length){
+    html += `<div class="more"><span class="lbl">Did you mean:</span>` + rest.slice(0,6).map(f=>
+      `<button class="chip" data-food="${f.id}">${f.name}</button>`).join('') + `</div>`;
+  }
+  box.innerHTML = html;
+  logSearch(query, first);
+}
+
+/* ---------- Quick chips ---------- */
+const QUICK = ['Cheese','Fish','Coffee','Sushi','Fruit','Eggs'];
+$('#quickChips').innerHTML = QUICK.map(t=>`<button class="chip" data-q="${t}">${t}</button>`).join('');
+
+/* ---------- Browse ---------- */
+function renderBrowse(rating){
+  const items = FOODS.filter(f=>f.rating===rating);
+  $('#browseGrid').innerHTML = items.map(f=>`
+    <div class="fcard" data-food="${f.id}">
+      <div><div class="fname">${f.name}</div><div class="fcat">${f.cat}</div></div>
+      <span class="fdot d${CLASS[f.rating]}"></span>
+    </div>`).join('');
+}
+renderBrowse('green');
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected','false'));
+    tab.setAttribute('aria-selected','true');
+    renderBrowse(tab.dataset.r);
+  });
+});
+
+/* ---------- Events (delegated) ---------- */
+$('#searchForm').addEventListener('submit',e=>{e.preventDefault();runSearch($('#q').value);});
+document.body.addEventListener('click',e=>{
+  const q = e.target.closest('[data-q]');
+  if(q){ $('#q').value = q.dataset.q; runSearch(q.dataset.q); scrollToTop(); return; }
+  const food = e.target.closest('[data-food]');
+  if(food){ const f = FOODS.find(x=>x.id===food.dataset.food);
+    if(f){ $('#q').value=f.name; runSearch(f.name); scrollToTop(); } return; }
+  const sv = e.target.closest('[data-save]');
+  if(sv){ toggleFav(sv.dataset.save); return; }
+  const un = e.target.closest('[data-unfav]');
+  if(un){ toggleFav(un.dataset.unfav); return; }
+});
+function scrollToTop(){ window.scrollTo({top:0,behavior:'smooth'}); }
+
+/* ---------- Auth ---------- */
+$('#signInBtn').addEventListener('click', async ()=>{
+  const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin } });
+  if(error) toast('Google sign-in isn’t switched on yet.');
+});
+$('#signOutBtn').addEventListener('click', async ()=>{ await sb.auth.signOut(); });
+$('#myAccountBtn').addEventListener('click', ()=>{ $('#account').scrollIntoView({behavior:'smooth'}); });
+
+sb.auth.onAuthStateChange((_e, session)=>{ setUser(session ? session.user : null); });
+sb.auth.getSession().then(({data})=>{ setUser(data.session ? data.session.user : null); });
+
+async function setUser(user){
+  currentUser = user;
+  const signedIn = !!user;
+  $('#signInBtn').classList.toggle('hidden', signedIn);
+  $('#userChip').classList.toggle('hidden', !signedIn);
+  $('#account').classList.toggle('hidden', !signedIn);
+  if(signedIn){
+    const nm = user.user_metadata?.full_name || user.user_metadata?.name || user.email;
+    $('#userName').textContent = 'Hi, ' + (nm||'there').split(' ')[0];
+    await loadProfile(); await loadFavs(); await loadHistory();
+  } else { favIds = new Set(); }
+}
+
+/* ---------- Profile ---------- */
+async function loadProfile(){
+  const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+  if(data){
+    $('#pName').value = data.name||''; $('#pDue').value = data.due_date||'';
+    $('#pFirst').value = (data.first_pregnancy===null||data.first_pregnancy===undefined)?'':String(data.first_pregnancy);
+    $('#pDob').value = data.dob||''; $('#pAllergy').value = data.allergies||'';
+  }
+}
+$('#saveProfile').addEventListener('click', async ()=>{
+  const payload = { id: currentUser.id, name:$('#pName').value||null, due_date:$('#pDue').value||null,
+    first_pregnancy: $('#pFirst').value===''?null:$('#pFirst').value==='true',
+    dob:$('#pDob').value||null, allergies:$('#pAllergy').value||null, updated_at:new Date().toISOString() };
+  const { error } = await sb.from('profiles').upsert(payload);
+  toast(error ? 'Could not save — please try again.' : 'Saved! 💛');
+});
+
+/* ---------- Favourites ---------- */
+let favIds = new Set();
+const isFav = id => favIds.has(id);
+async function loadFavs(){
+  const { data } = await sb.from('favourites').select('*').order('created_at',{ascending:false});
+  favIds = new Set((data||[]).map(r=>r.food_id));
+  renderFavs(data||[]); refreshSaveButtons();
+}
+function renderFavs(rows){
+  const box = $('#favList');
+  if(!rows.length){ box.innerHTML = `<div class="empty">No saved foods yet — tap ☆ Save on any result.</div>`; return; }
+  box.innerHTML = rows.map(r=>`<div class="saved-row">
+    <span class="nm"><span class="fdot d${CLASS[r.rating]||'g'}" style="width:16px;height:16px;flex:0 0 16px;border-width:5px"></span>${r.food_name}</span>
+    <button class="x" data-unfav="${r.food_id}" title="Remove">✕</button></div>`).join('');
+}
+async function toggleFav(foodId){
+  if(!currentUser){ toast('Sign in to save foods ⭐'); return; }
+  const f = FOODS.find(x=>x.id===foodId); if(!f) return;
+  if(isFav(foodId)){
+    await sb.from('favourites').delete().eq('user_id',currentUser.id).eq('food_id',foodId);
+    favIds.delete(foodId); toast('Removed');
+  } else {
+    await sb.from('favourites').insert({ user_id:currentUser.id, food_id:f.id, food_name:f.name, rating:f.rating });
+    favIds.add(foodId); toast('Saved ⭐');
+  }
+  await loadFavs(); refreshSaveButtons();
+}
+function refreshSaveButtons(){
+  document.querySelectorAll('[data-save]').forEach(b=>{ b.textContent = isFav(b.dataset.save)?'★ Saved':'☆ Save'; });
+}
+
+/* ---------- History ---------- */
+async function logSearch(query, food){
+  if(!currentUser) return;
+  await sb.from('search_history').insert({ user_id:currentUser.id, query:query,
+    food_id:food?food.id:null, food_name:food?food.name:null, rating:food?food.rating:null });
+  loadHistory();
+}
+async function loadHistory(){
+  const { data } = await sb.from('search_history').select('*').order('created_at',{ascending:false}).limit(10);
+  const box = $('#histList');
+  if(!data||!data.length){ box.innerHTML = `<div class="empty">Your recent searches will show up here.</div>`; return; }
+  box.innerHTML = data.map(r=>`<div class="saved-row">
+    <span class="nm"><span class="fdot d${CLASS[r.rating]||'g'}" style="width:16px;height:16px;flex:0 0 16px;border-width:5px"></span>${r.food_name||r.query}</span>
+    <span class="src">${new Date(r.created_at).toLocaleDateString()}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
